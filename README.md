@@ -8,7 +8,7 @@
 
 `agent-verifier-gate` is a zero-dependency cross-model read-only verification gate and deterministic circuit-breaker CLI/library for autonomous coding workflows (**Claude Code**, **Codex CLI**, **Grok Build**, **Gemini / Antigravity**, and Git hooks).
 
-[Live Interactive Playground](https://grainnecortez72708-png.github.io/agent-verifier-gate/) &bull; [中文文档 (`README.zh-CN.md`)](./README.zh-CN.md)
+[Live Interactive Playground](https://chengyu-dev.github.io/agent-verifier-gate/) &bull; [中文文档 (`README.zh-CN.md`)](./README.zh-CN.md)
 
 ---
 
@@ -33,7 +33,7 @@ When a single LLM writes code, edits security configs, or modifies agent instruc
 No `npm install` bloat — uses pure Node.js built-ins (`fetch`, `node:test`, `node:child_process`).
 
 ```bash
-git clone https://github.com/grainnecortez72708-png/agent-verifier-gate.git
+git clone https://github.com/chengyu-dev/agent-verifier-gate.git
 cd agent-verifier-gate
 
 # Run the unit test suite

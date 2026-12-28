@@ -24,7 +24,12 @@
     "guardrails",
     "llm-ops"
   ],
-  "author": "ZCY Labs",
+  "author": "Chengyu (@chengyu-dev)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chengyu-dev/agent-verifier-gate.git"
+  },
+  "homepage": "https://chengyu-dev.github.io/agent-verifier-gate/",
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
