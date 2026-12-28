@@ -1,0 +1,32 @@
+{
+  "name": "agent-verifier-gate",
+  "version": "0.1.0",
+  "description": "Zero-dependency cross-model read-only verification gate and circuit-breaker hook for AI coding agents (xAI Grok, OpenAI, Anthropic, Gemini).",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "bin": {
+    "verifier-gate": "./src/cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo:dry-run": "node ./src/cli.mjs --dry-run --provider grok"
+  },
+  "keywords": [
+    "ai-agents",
+    "code-review",
+    "grok",
+    "xai",
+    "openai",
+    "codex",
+    "claude",
+    "gemini",
+    "verification",
+    "guardrails",
+    "llm-ops"
+  ],
+  "author": "ZCY Labs",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

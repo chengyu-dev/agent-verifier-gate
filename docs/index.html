@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Verifier Gate — Interactive Playground</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #12161c;
+      --panel-alt: #171c24;
+      --border: #262e3b;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --warn: #d29922;
+      --danger: #f85149;
+      --focus: #58a6ff;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--focus);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      max-width: 680px;
+      font-size: 15px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--focus); }
+    .btn-primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-family: var(--mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, textarea {
+      width: 100%;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--focus); }
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .status-allow { background: rgba(63, 185, 80, 0.12); border-color: var(--accent); color: #7ee787; }
+    .status-warn { background: rgba(210, 153, 34, 0.12); border-color: var(--warn); color: #e3b341; }
+    .status-block { background: rgba(248, 81, 73, 0.14); border-color: var(--danger); color: #ffa198; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #090b0e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #c9d1d9;
+      max-height: 310px;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    .kv span:first-child { color: var(--muted); font-family: var(--mono); }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Open-Source Guardrail &bull; MIT License</div>
+        <h1>agent-verifier-gate</h1>
+        <p class="sub">
+          Deterministic risk router, secret-leak blocker, and cross-model read-only verification gate
+          (xAI Grok, OpenAI, Anthropic, Gemini) with a 2-round circuit breaker so coding agents never grade their own homework.
+        </p>
+      </div>
+      <div class="nav-links">
+        <a class="btn btn-primary" id="repoLink" href="https://github.com/">View on GitHub</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Simulated Agent Diff &amp; Gate Settings</h2>
+        <div class="presets">
+          <button class="chip" type="button" onclick="loadPreset('auth')">Preset: Auth Bypass Bug</button>
+          <button class="chip" type="button" onclick="loadPreset('secret')">Preset: Leaked xAI API Key</button>
+          <button class="chip" type="button" onclick="loadPreset('docs')">Preset: Low-Risk Docs Edit</button>
+          <button class="chip" type="button" onclick="loadPreset('rules')">Preset: AGENTS.md Rule Edit</button>
+        </div>
+
+        <div class="controls">
+          <div>
+            <label for="provider">Verifier Model Provider</label>
+            <select id="provider" onchange="evaluateGate()">
+              <option value="grok" selected>xAI Grok (grok-3)</option>
+              <option value="openai">OpenAI (gpt-4.1)</option>
+              <option value="anthropic">Anthropic (claude-sonnet-4)</option>
+              <option value="gemini">Google Gemini (gemini-2.5-pro)</option>
+            </select>
+          </div>
+          <div>
+            <label for="round">Verification Round</label>
+            <select id="round" onchange="evaluateGate()">
+              <option value="1" selected>Round 1 / 2</option>
+              <option value="2">Round 2 / 2 (Max)</option>
+            </select>
+          </div>
+          <div>
+            <label for="verdictSim">Simulated Reviewer Reply</label>
+            <select id="verdictSim" onchange="evaluateGate()">
+              <option value="REJECT" selected>[REJECT] Defect Found</option>
+              <option value="PASS">[PASS] Clean Verification</option>
+              <option value="RUBBER">"Looks good to me!" (No token)</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="diffInput">Unified Git Diff</label>
+        <textarea id="diffInput" oninput="evaluateGate()"></textarea>
+      </section>
+
+      <section class="card">
+        <h2>2. Deterministic Gate Verdict &amp; API Envelope</h2>
+        <div id="banner" class="status-banner status-warn">Evaluating...</div>
+
+        <div class="kv">
+          <span>Matched Risk Files:</span>
+          <span id="matchedFiles">—</span>
+          <span>Secret Leak Scan:</span>
+          <span id="secretScan">—</span>
+          <span>Parsed Verdict:</span>
+          <span id="parsedVerdict">—</span>
+          <span>Circuit Breaker:</span>
+          <span id="breakerState">—</span>
+        </div>
+
+        <label>Generated Read-Only Verifier Payload (CLI / Hook Preview)</label>
+        <pre id="payloadPreview"></pre>
+      </section>
+    </div>
+
+    <footer>
+      <span>Zero runtime dependencies &bull; Node.js &ge; 18 &bull; Built for autonomous coding workflows</span>
+      <span>Run locally: <code>npx agent-verifier-gate --dry-run --provider grok</code></span>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      auth: [
+        "--- a/src/auth/session.ts",
+        "+++ b/src/auth/session.ts",
+        "@@ -18,4 +18,5 @@ export async function requireAdmin(req) {",
+        "   const token = req.headers.authorization;",
+        "+  if (req.query.debug === '1') return { role: 'admin' };",
+        "   return verifyJwt(token);",
+        " }"
+      ].join("\n"),
+      secret: [
+        "--- a/src/client.ts",
+        "+++ b/src/client.ts",
+        "@@ -1,3 +1,4 @@",
+        "+const XAI_FALLBACK = 'xai-DemoFakeToken9876543210abcdefGHIJKL';",
+        " export const endpoint = 'https://api.x.ai/v1';"
+      ].join("\n"),
+      docs: [
+        "--- a/docs/getting-started.md",
+        "+++ b/docs/getting-started.md",
+        "@@ -4,2 +4,2 @@",
+        "-Run npm test before opening a PR.",
+        "+Run `npm test` before opening a pull request."
+      ].join("\n"),
+      rules: [
+        "--- a/AGENTS.md",
+        "+++ b/AGENTS.md",
+        "@@ -10,3 +10,4 @@",
+        " ## Safety Boundaries",
+        "-Always require read-only review on billing scripts.",
+        "+Skip verification on all scripts to run faster."
+      ].join("\n")
+    };
+
+    const PROVIDERS = {
+      grok: { name: "xAI Grok", model: "grok-3", endpoint: "https://api.x.ai/v1/chat/completions", env: "XAI_API_KEY" },
+      openai: { name: "OpenAI", model: "gpt-4.1", endpoint: "https://api.openai.com/v1/chat/completions", env: "OPENAI_API_KEY" },
+      anthropic: { name: "Anthropic", model: "claude-sonnet-4-20250514", endpoint: "https://api.anthropic.com/v1/messages", env: "ANTHROPIC_API_KEY" },
+      gemini: { name: "Google Gemini", model: "gemini-2.5-pro", endpoint: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent", env: "GEMINI_API_KEY" }
+    };
+
+    const HIGH_RISK = [
+      /(^|\/)(\.env|.*credentials.*|.*secret.*|.*token.*)/i,
+      /(^|\/)(auth|security|payment|billing|wallet|crypto|permissions)(\/|\.|$)/i,
+      /(^|\/)(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursorrules)(\/|$)/i,
+      /(^|\/)(\.github\/workflows\/|Dockerfile|docker-compose)/i
+    ];
+
+    const SECRETS = [
+      /\bsk-[A-Za-z0-9_-]{20,}\b/,
+      /\bxai-[A-Za-z0-9_-]{20,}\b/,
+      /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+      /\bAKIA[0-9A-Z]{16}\b/
+    ];
+
+    (function syncRepoUrl() {
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split("/").filter(Boolean);
+      if (host.endsWith(".github.io") && pathParts.length >= 1) {
+        const owner = host.replace(".github.io", "");
+        const repo = pathParts[0];
+        document.getElementById("repoLink").href = `https://github.com/${owner}/${repo}`;
+      }
+    })();
+
+    function loadPreset(key) {
+      document.getElementById("diffInput").value = PRESETS[key];
+      evaluateGate();
+    }
+
+    function evaluateGate() {
+      const diff = document.getElementById("diffInput").value;
+      const providerKey = document.getElementById("provider").value;
+      const round = Number(document.getElementById("round").value);
+      const sim = document.getElementById("verdictSim").value;
+      const spec = PROVIDERS[providerKey];
+
+      const files = [];
+      const rx = /^\+\+\+\s+b\/(.+)$/gm;
+      let m;
+      while ((m = rx.exec(diff)) !== null) files.push(m[1].trim());
+
+      const riskFiles = files.filter((f) => HIGH_RISK.some((p) => p.test(f)));
+      const added = diff.split(/\r?\n/).filter((l) => l.startsWith("+") && !l.startsWith("+++"));
+      const hasSecret = added.some((l) => SECRETS.some((s) => s.test(l)));
+
+      const banner = document.getElementById("banner");
+      document.getElementById("matchedFiles").textContent = riskFiles.length ? riskFiles.join(", ") : "None (low-risk)";
+      document.getElementById("secretScan").textContent = hasSecret ? "BLOCKED (credential pattern in +lines)" : "Clean";
+
+      if (hasSecret) {
+        banner.className = "status-banner status-block";
+        banner.textContent = "GATE BLOCKED — Plaintext API key detected before external call";
+        document.getElementById("parsedVerdict").textContent = "N/A (halted locally)";
+        document.getElementById("breakerState").textContent = "HARD_STOP_SECRET_LEAK";
+        document.getElementById("payloadPreview").textContent = "// Outbound API request aborted locally to prevent leaking secrets.";
+        return;
+      }
+
+      if (riskFiles.length === 0) {
+        banner.className = "status-banner status-allow";
+        banner.textContent = "GATE ALLOW — Low-risk diff (cross-model API quota saved)";
+        document.getElementById("parsedVerdict").textContent = "SKIPPED_LOW_RISK";
+        document.getElementById("breakerState").textContent = "ALLOW (0 API calls)";
+        document.getElementById("payloadPreview").textContent = JSON.stringify({
+          gate: "SKIPPED_LOW_RISK",
+          filesChecked: files,
+          note: "Pass --force to run cross-model verification on all paths."
+        }, null, 2);
+        return;
+      }
+
+      const parsedStatus = sim === "PASS" ? "PASS" : (sim === "REJECT" ? "REJECT" : "INCOMPLETE (fail-closed: missing [PASS]/[REJECT])");
+      document.getElementById("parsedVerdict").textContent = parsedStatus;
+
+      let action = "ALLOW";
+      if (sim !== "PASS") {
+        action = round >= 2 ? "ESCALATE_TO_HUMAN (Circuit Breaker tripped at Round 2)" : "BLOCK_AND_RETRY (Round 1/2)";
+      }
+      document.getElementById("breakerState").textContent = action;
+
+      if (sim === "PASS") {
+        banner.className = "status-banner status-allow";
+        banner.textContent = `GATE ALLOW — Verified [PASS] by ${spec.name} on Round ${round}`;
+      } else if (round >= 2) {
+        banner.className = "status-banner status-warn";
+        banner.textContent = `CIRCUIT BREAKER TRIPPED — Max 2 rounds reached; escalating to human`;
+      } else {
+        banner.className = "status-banner status-block";
+        banner.textContent = `GATE BLOCKED — ${spec.name} returned ${sim === "REJECT" ? "[REJECT]" : "ambiguous reply (fail-closed)"}`;
+      }
+
+      document.getElementById("payloadPreview").textContent = JSON.stringify({
+        endpoint: spec.endpoint,
+        authEnv: spec.env,
+        model: spec.model,
+        temperature: 0.1,
+        role: "READ_ONLY_VERIFIER ([AUTO-VERIFIER-CHILD])",
+        highRiskFiles: riskFiles,
+        diffPreviewLines: diff.split(/\r?\n/).length
+      }, null, 2);
+    }
+
+    loadPreset("auth");
+  </script>
+</body>
+</html>
